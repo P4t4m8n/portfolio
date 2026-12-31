@@ -16,7 +16,8 @@ export type ActivityItem = {
   date: string;
 };
 
-export type Day = { date: string; count: number };
+/** `level` is GitHub's own 0 to 4 intensity for the day, when GitHub provided it. */
+export type Day = { date: string; count: number; level?: number };
 
 export type GithubData = {
   login: string;
@@ -27,7 +28,7 @@ export type GithubData = {
   activity: ActivityItem[];
   days: Day[];
   total: number;
-  /** "calendar" is the full contribution calendar, "events" is recent public events only. */
+  /** "calendar" is the full contribution calendar, "events" is recent public events only (the fallback). */
   source: "calendar" | "events";
 };
 
@@ -134,9 +135,39 @@ function daysFromEvents(events: ApiEvent[]): Day[] {
   return days;
 }
 
-/** The full contribution calendar. Needs GITHUB_TOKEN because it uses the GraphQL API. */
+/**
+ * The contribution calendar as shown on the public profile page: the same days,
+ * counts and levels a visitor sees there. Used when no token is configured.
+ */
+async function calendarFromProfile(login: string): Promise<{ days: Day[]; total: number } | null> {
+  const res = await fetch(`https://github.com/users/${encodeURIComponent(login)}/contributions`, {
+    headers: { "User-Agent": "portfolio-site", "X-Requested-With": "XMLHttpRequest" },
+  });
+  if (!res.ok) return null;
+  const html = await res.text();
+
+  // Each day's count lives in a tooltip that points at the day's cell by id.
+  const counts = new Map<string, number>();
+  for (const [, id, text] of html.matchAll(/<tool-tip[^>]*\bfor="([^"]+)"[^>]*>([^<]*)<\/tool-tip>/g)) {
+    counts.set(id, Number(/^\s*([\d,]+) contribution/.exec(text)?.[1].replace(/,/g, "") ?? 0));
+  }
+
+  const days: Day[] = [];
+  for (const [cell] of html.matchAll(/<td[^>]*\bdata-date="\d{4}-\d{2}-\d{2}"[^>]*>/g)) {
+    const date = /\bdata-date="([^"]+)"/.exec(cell)![1];
+    const id = /\bid="([^"]+)"/.exec(cell)?.[1];
+    const level = Number(/\bdata-level="(\d)"/.exec(cell)?.[1] ?? 0);
+    days.push({ date, level, count: (id && counts.get(id)) || 0 });
+  }
+  if (days.length === 0) return null;
+
+  days.sort((a, b) => a.date.localeCompare(b.date));
+  return { days, total: days.reduce((sum, d) => sum + d.count, 0) };
+}
+
+/** The full contribution calendar: the GraphQL API with GITHUB_TOKEN, the public profile page without. */
 async function calendar(login: string): Promise<{ days: Day[]; total: number } | null> {
-  if (!process.env.GITHUB_TOKEN) return null;
+  if (!process.env.GITHUB_TOKEN) return calendarFromProfile(login);
   const res = await fetch(`${API}/graphql`, {
     method: "POST",
     headers: { ...headers(), "Content-Type": "application/json" },

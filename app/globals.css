@@ -27,6 +27,12 @@
   --w-shadow: 5px 5px 0 #111111;
   --w-code-bg: #111111;
   --w-code-fg: #f7df1e;
+  /* GitHub's own contribution greens, light version */
+  --w-heat-0: #e6e3d3;
+  --w-heat-1: #9be9a8;
+  --w-heat-2: #40c463;
+  --w-heat-3: #30a14e;
+  --w-heat-4: #216e39;
 }
 
 /* C#: dark, calm, thin lines and sharp corners. */
@@ -43,6 +49,12 @@
   --w-shadow: 0 0 0 transparent;
   --w-code-bg: rgb(0 0 0 / 0.4);
   --w-code-fg: #d9c7fb;
+  /* GitHub's own contribution greens, dark version */
+  --w-heat-0: rgb(255 255 255 / 0.08);
+  --w-heat-1: #0e4429;
+  --w-heat-2: #006d32;
+  --w-heat-3: #26a641;
+  --w-heat-4: #39d353;
 }
 
 /* ---------- Stage and swipe ---------- */
@@ -618,19 +630,29 @@
 }
 .heat {
   border-radius: 3px;
-  background: color-mix(in srgb, var(--w-accent) 10%, transparent);
+  background: var(--w-heat-0);
 }
 .heat[data-level="1"] {
-  background: color-mix(in srgb, var(--w-accent) 32%, transparent);
+  background: var(--w-heat-1);
 }
 .heat[data-level="2"] {
-  background: color-mix(in srgb, var(--w-accent) 55%, transparent);
+  background: var(--w-heat-2);
 }
 .heat[data-level="3"] {
-  background: color-mix(in srgb, var(--w-accent) 78%, transparent);
+  background: var(--w-heat-3);
 }
 .heat[data-level="4"] {
-  background: var(--w-accent);
+  background: var(--w-heat-4);
+}
+.heat-legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+.heat-legend .heat {
+  width: 12px;
+  height: 12px;
 }
 
 button {
