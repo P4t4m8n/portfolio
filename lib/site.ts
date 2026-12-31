@@ -82,14 +82,21 @@ export default eran;`,
 
 export type App = {
   name: string;
-  description: string;
-  tags: string[];
+  /** One text for every world, or a separate one per world (frontend vs backend). */
+  description: string | Record<World, string>;
+  /** One tag list for every world, or a separate one per world (frontend vs backend stack). */
+  tags: string[] | Record<World, string[]>;
   /** Which world(s) the app is shown in. */
   worlds: World[];
   liveUrl?: string;
   repoUrl?: string;
   /** Screenshot path inside /public, for example "/apps/my-app.png". */
   image?: string;
+  /**
+   * Screenshots shown as a carousel instead of the single image.
+   * A screenshot with `worlds` is shown only in those worlds.
+   */
+  screenshots?: { src: string; label: string; worlds?: World[] }[];
 };
 
 /** Placeholder apps. Replace them with your real ones. */
@@ -102,11 +109,27 @@ export const apps: App[] = [
     worlds: ["js", "cs"],
   },
   {
-    name: "Your JavaScript app",
-    description:
-      "Placeholder. Add a screenshot, a live link and a repository link in lib/site.ts.",
-    tags: ["React", "TypeScript", "Node.js"],
-    worlds: ["js"],
+    name: "Secura",
+    description: {
+      js: "The Angular frontend of a password manager. Every entry is encrypted in the browser with a key derived from your master password, so the server only ever sees ciphertext. Includes a password generator, a safety dashboard that scores your vault, and a recovery key.",
+      cs: "The ASP.NET Core API behind a password manager. It handles cookie-based JWT auth, master-password setup and recovery, and encrypted entry storage in PostgreSQL through Dapper. It only ever stores ciphertext, and is covered by unit and integration tests.",
+    },
+    tags: {
+      js: ["Angular", "TypeScript", "RxJS", "Web Crypto API"],
+      cs: ["C#", "ASP.NET Core", "Dapper", "PostgreSQL", "JWT", "Swagger"],
+    },
+    worlds: ["js", "cs"],
+    liveUrl: "https://password-manager-five-sepia.vercel.app/",
+    screenshots: [
+      { src: "/apps/secura/swagger.png", label: "API: auth and master password", worlds: ["cs"] },
+      { src: "/apps/secura/swagger-2.png", label: "API: entries, user and settings", worlds: ["cs"] },
+      { src: "/apps/secura/entries-dark.png", label: "Entries, dark theme", worlds: ["js"] },
+      { src: "/apps/secura/safety.png", label: "Safety dashboard", worlds: ["js"] },
+      { src: "/apps/secura/generator.png", label: "Password generator", worlds: ["js"] },
+      { src: "/apps/secura/entry-details.png", label: "Entry details", worlds: ["js"] },
+      { src: "/apps/secura/entries.png", label: "Entries, light theme", worlds: ["js"] },
+      { src: "/apps/secura/signin.png", label: "Sign-in", worlds: ["js"] },
+    ],
   },
   {
     name: "Your C# app",

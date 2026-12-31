@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { GithubData } from "../lib/github";
 import { apps, site, worlds, type App, type World } from "../lib/site";
+import { AppGallery } from "./app-gallery";
 import { GithubActivity } from "./github-activity";
 import { WorldNav } from "./world-nav";
 
@@ -15,27 +16,36 @@ function SectionHead({ world, index, title }: { world: World; index: string; tit
   );
 }
 
-function AppCard({ app }: { app: App }) {
+function AppCard({ app, world }: { app: App; world: World }) {
+  // An app in both worlds can show a different side in each: frontend in JS, backend in C#.
+  const shots = (app.screenshots ?? []).filter((shot) => !shot.worlds || shot.worlds.includes(world));
+  const description = typeof app.description === "string" ? app.description : app.description[world];
+  const tags = Array.isArray(app.tags) ? app.tags : app.tags[world];
+
   return (
     <article className="card reveal flex flex-col overflow-hidden">
-      <div className="preview">
-        {app.image ? (
-          <Image
-            src={app.image}
-            alt={`Screenshot of ${app.name}`}
-            fill
-            sizes="(min-width: 768px) 50vw, 100vw"
-            className="object-cover"
-          />
-        ) : (
-          <span aria-hidden="true">{app.name.charAt(0)}</span>
-        )}
-      </div>
+      {shots.length > 0 ? (
+        <AppGallery name={app.name} shots={shots.map(({ src, label }) => ({ src, label }))} />
+      ) : (
+        <div className="preview">
+          {app.image ? (
+            <Image
+              src={app.image}
+              alt={`Screenshot of ${app.name}`}
+              fill
+              sizes="(min-width: 768px) 50vw, 100vw"
+              className="object-cover object-top"
+            />
+          ) : (
+            <span aria-hidden="true">{app.name.charAt(0)}</span>
+          )}
+        </div>
+      )}
       <div className="flex flex-1 flex-col gap-3 p-6">
         <h3 className="text-xl font-bold">{app.name}</h3>
-        <p className="text-muted">{app.description}</p>
+        <p className="text-muted">{description}</p>
         <ul className="flex flex-wrap gap-2">
-          {app.tags.map((tag) => (
+          {tags.map((tag) => (
             <li key={tag} className="chip">
               {tag}
             </li>
@@ -145,7 +155,7 @@ export function WorldView({ world, github }: { world: World; github: GithubData 
         <SectionHead world={world} index="02" title="Apps" />
         <div className="grid gap-6 md:grid-cols-2">
           {worldApps.map((app) => (
-            <AppCard key={app.name} app={app} />
+            <AppCard key={app.name} app={app} world={world} />
           ))}
         </div>
       </section>
