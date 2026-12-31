@@ -1,26 +1,539 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --color-bg: var(--w-bg);
+  --color-fg: var(--w-fg);
+  --color-muted: var(--w-muted);
+  --color-accent: var(--w-accent);
+  --color-card: var(--w-card);
+  --color-line: var(--w-line);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* ---------- The two worlds ---------- */
+
+/* JavaScript: loud, playful, hard edges and hard shadows. */
+.theme-js {
+  --w-bg: #f7df1e;
+  --w-fg: #111111;
+  --w-muted: rgb(17 17 17 / 0.7);
+  --w-accent: #111111;
+  --w-on-accent: #f7df1e;
+  --w-card: #fffdf0;
+  --w-line: #111111;
+  --w-border: 2px;
+  --w-radius: 14px;
+  --w-shadow: 5px 5px 0 #111111;
+  --w-code-bg: #111111;
+  --w-code-fg: #f7df1e;
+}
+
+/* C#: dark, calm, thin lines and sharp corners. */
+.theme-cs {
+  --w-bg: #130a22;
+  --w-fg: #efe9f8;
+  --w-muted: rgb(239 233 248 / 0.64);
+  --w-accent: #b48cf2;
+  --w-on-accent: #130a22;
+  --w-card: rgb(255 255 255 / 0.045);
+  --w-line: rgb(180 140 242 / 0.3);
+  --w-border: 1px;
+  --w-radius: 4px;
+  --w-shadow: 0 0 0 transparent;
+  --w-code-bg: rgb(0 0 0 / 0.4);
+  --w-code-fg: #d9c7fb;
+}
+
+/* ---------- Stage and swipe ---------- */
+
+.stage {
+  --swipe: 950ms; /* keep in sync with SWIPE_MS in world-switcher.tsx */
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #130a22;
+}
+
+.panel {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background-color: var(--w-bg);
+  color: var(--w-fg);
+  overscroll-behavior: contain;
+  scrollbar-color: var(--w-accent) transparent;
+}
+
+.panel.is-active {
+  overflow-y: auto;
+}
+
+.stage[data-world="split"] .panel {
+  cursor: pointer;
+}
+
+.panel-js {
+  z-index: 2;
+  background-image: radial-gradient(rgb(17 17 17 / 0.13) 1.5px, transparent 1.5px);
+  background-size: 22px 22px;
+  /* The JS panel sits on top and is cut by a diagonal edge. Moving that edge is the swipe. */
+  clip-path: polygon(0 0, 54% 0, 46% 100%, 0 100%);
+  transition: clip-path var(--swipe) cubic-bezier(0.77, 0, 0.18, 1);
+  will-change: clip-path;
+}
+
+.panel-cs {
+  background-image:
+    radial-gradient(ellipse 70% 55% at 75% 20%, rgb(123 63 201 / 0.4), transparent 70%),
+    linear-gradient(rgb(180 140 242 / 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(180 140 242 / 0.07) 1px, transparent 1px);
+  background-size: auto, 48px 48px, 48px 48px;
+}
+
+.stage[data-hover] .panel-js {
+  transition-duration: 450ms;
+}
+.stage[data-hover="js"] .panel-js {
+  clip-path: polygon(0 0, 59% 0, 51% 100%, 0 100%);
+}
+.stage[data-hover="cs"] .panel-js {
+  clip-path: polygon(0 0, 49% 0, 41% 100%, 0 100%);
+}
+.stage[data-world="js"] .panel-js {
+  clip-path: polygon(0 0, 125% 0, 100% 100%, 0 100%);
+}
+.stage[data-world="cs"] .panel-js {
+  clip-path: polygon(0 0, 0% 0, -25% 100%, 0 100%);
+}
+
+/* On narrow screens the worlds are stacked, so the swipe runs top to bottom. */
+@media (max-width: 767px) {
+  .panel-js,
+  .stage[data-hover] .panel-js {
+    clip-path: polygon(0 0, 100% 0, 100% 47%, 0 53%);
+  }
+  .stage[data-world="js"] .panel-js {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 125%);
+  }
+  .stage[data-world="cs"] .panel-js {
+    clip-path: polygon(0 0, 100% 0, 100% -25%, 0 0%);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.amp {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border: 2px solid #111111;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #111111;
+  font-size: 28px;
+  font-weight: 900;
+  translate: -50% -50%;
+  pointer-events: none;
+  transition:
+    opacity 300ms,
+    scale 300ms;
+}
+.stage:not([data-world="split"]) .amp {
+  opacity: 0;
+  scale: 0.4;
+}
+
+/* Tab on the far edge that swipes to the other world. */
+.edge {
+  position: absolute;
+  top: 50%;
+  z-index: 5;
+  padding: 18px 9px;
+  border: var(--w-border) solid var(--w-line);
+  background: var(--w-bg);
+  color: var(--w-fg);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  writing-mode: vertical-rl;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    translate 400ms cubic-bezier(0.77, 0, 0.18, 1),
+    opacity 300ms,
+    padding 200ms;
+}
+.edge-cs {
+  right: 0;
+  border-right: 0;
+  border-radius: 10px 0 0 10px;
+  translate: 100% -50%;
+}
+.edge-js {
+  left: 0;
+  border-left: 0;
+  border-radius: 0 10px 10px 0;
+  translate: -100% -50%;
+}
+.stage[data-world="js"] .edge-cs,
+.stage[data-world="cs"] .edge-js {
+  opacity: 1;
+  pointer-events: auto;
+  translate: 0 -50%;
+  transition-delay: 600ms, 600ms, 0ms;
+}
+.edge:hover {
+  padding-inline: 16px;
+}
+@media (max-width: 767px) {
+  .edge {
+    display: none;
+  }
+}
+
+/* ---------- Navigation ---------- */
+
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 60px;
+  margin-bottom: -60px;
+  padding-inline: clamp(20px, 4vw, 48px);
+  border-bottom: var(--w-border) solid var(--w-line);
+  background: color-mix(in srgb, var(--w-bg) 88%, transparent);
+  backdrop-filter: blur(10px);
+  transition:
+    opacity 400ms,
+    translate 400ms;
+}
+.panel:not(.is-active) .nav {
+  opacity: 0;
+  translate: 0 -100%;
+  pointer-events: none;
+  visibility: hidden;
+  transition:
+    opacity 200ms,
+    translate 200ms,
+    visibility 0s 200ms;
+}
+.panel.is-active .nav {
+  transition-delay: 500ms;
+}
+
+.nav-link {
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline transparent 2px;
+  text-underline-offset: 6px;
+  transition: text-decoration-color 150ms;
+}
+.nav-link:hover {
+  text-decoration-color: currentColor;
+}
+
+.toggle {
+  display: flex;
+  overflow: hidden;
+  border: var(--w-border) solid var(--w-line);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+.toggle button {
+  padding: 6px 14px;
+}
+.toggle button[aria-pressed="true"] {
+  background: var(--w-accent);
+  color: var(--w-on-accent);
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  height: 100dvh;
+  min-height: 520px;
+  overflow: hidden;
+}
+
+.teaser {
+  position: relative;
+  padding: 0 clamp(28px, 7vw, 110px);
+}
+.theme-js .teaser {
+  padding-right: 6vw;
+}
+
+.glyph {
+  position: absolute;
+  bottom: -0.2em;
+  font-size: 34vw;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  opacity: 0.07;
+  pointer-events: none;
+  user-select: none;
+}
+.theme-js .glyph {
+  left: 0;
+}
+.theme-cs .glyph {
+  right: 0;
+}
+
+.mark {
+  white-space: nowrap;
+}
+.theme-js .mark {
+  padding: 0 0.18em;
+  border-radius: 0.12em;
+  background: #111111;
+  color: #f7df1e;
+  box-decoration-break: clone;
+}
+.theme-cs .mark {
+  color: var(--w-accent);
+  text-decoration: underline 0.06em;
+  text-underline-offset: 0.14em;
+}
+
+.split-only {
+  transition:
+    opacity 300ms,
+    visibility 0s,
+    translate 150ms,
+    box-shadow 150ms;
+}
+.is-active .split-only {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 300ms,
+    visibility 0s 300ms;
+}
+
+.detail {
+  position: relative;
+  padding: 0 clamp(28px, 6vw, 96px);
+  opacity: 0;
+  translate: 0 24px;
+  transition:
+    opacity 300ms,
+    translate 300ms;
+}
+.is-active .detail {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 600ms 500ms,
+    translate 600ms 500ms;
+}
+
+.code {
+  overflow: hidden;
+  border: var(--w-border) solid var(--w-line);
+  border-radius: var(--w-radius);
+  background: var(--w-code-bg);
+  box-shadow: var(--w-shadow);
+  color: var(--w-code-fg);
+  font-family: var(--font-mono);
+  font-size: clamp(11px, 1.05vw, 15px);
+}
+.theme-js .code {
+  rotate: 1.5deg;
+  box-shadow: 8px 8px 0 rgb(17 17 17 / 0.28);
+}
+.code-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.14);
+}
+.code-bar i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.45;
+}
+.code-bar span {
+  margin-left: 8px;
+  font-size: 12px;
+  opacity: 0.7;
+}
+.code pre {
+  overflow-x: auto;
+  padding: 18px 20px;
+  line-height: 1.7;
+}
+
+@media (max-width: 767px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .teaser,
+  .theme-js .teaser,
+  .detail {
+    padding: 0 24px;
+  }
+  .glyph {
+    font-size: 60vw;
+  }
+}
+
+/* ---------- Shared pieces ---------- */
+
+.section {
+  max-width: 1152px;
+  margin-inline: auto;
+  padding: 96px clamp(20px, 4vw, 48px) 0;
+}
+
+.card {
+  border: var(--w-border) solid var(--w-line);
+  border-radius: var(--w-radius);
+  background: var(--w-card);
+  box-shadow: var(--w-shadow);
+}
+
+.btn {
+  display: inline-block;
+  padding: 12px 22px;
+  border: var(--w-border) solid var(--w-accent);
+  border-radius: var(--w-radius);
+  background: var(--w-accent);
+  color: var(--w-on-accent);
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    translate 150ms,
+    box-shadow 150ms,
+    background-color 150ms;
+}
+.theme-js .btn:hover {
+  box-shadow: 5px 5px 0 rgb(17 17 17 / 0.3);
+  translate: -2px -2px;
+}
+.theme-cs .btn:hover {
+  background: #cbb0f7;
+  box-shadow: 0 0 32px rgb(180 140 242 / 0.45);
+}
+
+.chip {
+  padding: 4px 10px;
+  border: var(--w-border) solid var(--w-line);
+  border-radius: calc(var(--w-radius) / 2);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.link {
+  text-decoration: underline;
+  text-decoration-thickness: var(--w-border);
+  text-underline-offset: 4px;
+}
+.theme-cs .link {
+  color: var(--w-accent);
+}
+.link:hover {
+  text-decoration-thickness: 3px;
+}
+
+.preview {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  border-bottom: var(--w-border) solid var(--w-line);
+  background: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--w-accent) 10%, transparent) 0 14px,
+    transparent 14px 28px
+  );
+  font-size: 72px;
+  font-weight: 900;
+  opacity: 0.9;
+}
+
+.heatmap {
+  display: grid;
+  --cell: 12px;
+  grid-template-rows: repeat(7, var(--cell));
+  grid-auto-columns: var(--cell);
+  grid-auto-flow: column;
+  gap: 3px;
+  width: max-content;
+}
+.heatmap[data-size="large"] {
+  --cell: clamp(14px, 1.6vw, 20px);
+  gap: 4px;
+}
+.heat {
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--w-accent) 10%, transparent);
+}
+.heat[data-level="1"] {
+  background: color-mix(in srgb, var(--w-accent) 32%, transparent);
+}
+.heat[data-level="2"] {
+  background: color-mix(in srgb, var(--w-accent) 55%, transparent);
+}
+.heat[data-level="3"] {
+  background: color-mix(in srgb, var(--w-accent) 78%, transparent);
+}
+.heat[data-level="4"] {
+  background: var(--w-accent);
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* ---------- Motion ---------- */
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    translate: 0 28px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage *,
+  .stage {
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
 }
