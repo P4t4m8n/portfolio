@@ -137,6 +137,25 @@ export const apps: App[] = [
     ],
   },
   {
+    name: "Buff Buddy",
+    description:
+      "A workout tracker: build workouts from an exercise library, schedule them into a weekly program, and log every set as you train. Each session opens pre-filled with suggested reps and weights based on your history, and the dashboard charts planned versus completed workouts, most trained muscles and estimated one-rep max over time.",
+    tags: ["React", "TypeScript", "Vite", "TanStack Query", "Node.js", "Express", "Prisma", "PostgreSQL"],
+    worlds: ["js"],
+    liveUrl: "https://buff-buddy.onrender.com/",
+    repoUrl: "https://github.com/P4t4m8n/buff-buddy",
+    screenshots: [
+      { src: "/apps/buff-buddy/dashboard.png", label: "Dashboard" },
+      { src: "/apps/buff-buddy/dashboard-2.png", label: "Strength progress" },
+      { src: "/apps/buff-buddy/workout-start.png", label: "Logging a workout" },
+      { src: "/apps/buff-buddy/program-edit.png", label: "Weekly program" },
+      { src: "/apps/buff-buddy/workouts.png", label: "Today's workout" },
+      { src: "/apps/buff-buddy/exercises.png", label: "Exercise library" },
+      { src: "/apps/buff-buddy/exercise-details.png", label: "Exercise details" },
+      { src: "/apps/buff-buddy/signin.png", label: "Sign in" },
+    ],
+  },
+  {
     name: "Secura",
     description: {
       js: "The Angular frontend of a password manager. Every entry is encrypted in the browser with a key derived from your master password, so the server only ever sees ciphertext. Includes a password generator, a safety dashboard that scores your vault, and a recovery key.",
