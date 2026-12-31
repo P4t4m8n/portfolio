@@ -174,6 +174,11 @@ export function WorldView({ world, github }: { world: World; github: GithubData 
                 {link.label}
               </a>
             ))}
+            {site.cv && (
+              <a href={site.cv} download className="btn">
+                Download CV
+              </a>
+            )}
           </div>
         ) : (
           <p className="reveal font-mono text-sm text-muted">

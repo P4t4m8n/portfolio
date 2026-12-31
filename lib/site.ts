@@ -9,10 +9,12 @@ export const site = {
   name: "Eran",
   role: "Fullstack Developer",
   /** Your GitHub username. The GitHub section stays empty until this is set. */
-  githubUsername: "",
+  githubUsername: "P4t4m8n",
   /** Optional contact links. Leave a value empty to hide its button. */
-  email: "",
-  linkedin: "",
+  email: "michaelieran@gmail.com",
+  linkedin: "https://www.linkedin.com/in/michaelieran",
+  /** CV file inside /public. Leave empty to hide the "Download CV" button. */
+  cv: "/Eran-Michaeli-CV.pdf",
 };
 
 export type SkillGroup = { group: string; items: string[] };
