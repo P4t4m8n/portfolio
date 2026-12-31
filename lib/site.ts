@@ -102,11 +102,22 @@ export type App = {
 /** Placeholder apps. Replace them with your real ones. */
 export const apps: App[] = [
   {
-    name: "Your fullstack app",
+    name: "Budget Buddy",
     description:
-      "Placeholder. Describe what the app does and what you built. An app that uses both stacks can appear in both worlds.",
-    tags: ["Next.js", "ASP.NET Core", "SQL Server"],
-    worlds: ["js", "cs"],
+      "A personal finance app: track income and spending by category, set monthly and per-category budgets, follow savings goals and investments, and keep a wishlist. Transactions can be imported from a bank spreadsheet, and the dashboard charts where the money goes.",
+    tags: ["Next.js", "React", "TypeScript", "MUI", "Prisma", "PostgreSQL"],
+    worlds: ["js"],
+    liveUrl: "https://www.budget-buddy.dev/",
+    repoUrl: "https://github.com/P4t4m8n/budget-buddy",
+    screenshots: [
+      { src: "/apps/budget-buddy/dashboard.png", label: "Dashboard" },
+      { src: "/apps/budget-buddy/dashboard-2.png", label: "Dashboard charts" },
+      { src: "/apps/budget-buddy/transactions.png", label: "Transactions" },
+      { src: "/apps/budget-buddy/budget.png", label: "Budget" },
+      { src: "/apps/budget-buddy/savings.png", label: "Savings and investments" },
+      { src: "/apps/budget-buddy/wishlist.png", label: "Wishlist" },
+      { src: "/apps/budget-buddy/categories.png", label: "Categories" },
+    ],
   },
   {
     name: "Secura",
@@ -120,6 +131,7 @@ export const apps: App[] = [
     },
     worlds: ["js", "cs"],
     liveUrl: "https://password-manager-five-sepia.vercel.app/",
+    repoUrl: "https://github.com/P4t4m8n/password-manager",
     screenshots: [
       { src: "/apps/secura/swagger.png", label: "API: auth and master password", worlds: ["cs"] },
       { src: "/apps/secura/swagger-2.png", label: "API: entries, user and settings", worlds: ["cs"] },
