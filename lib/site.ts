@@ -120,6 +120,23 @@ export const apps: App[] = [
     ],
   },
   {
+    name: "Bite Buddy",
+    description:
+      "A mobile-first nutrition tracker in Hebrew, laid out right to left. Search a product database or scan a barcode with the camera, log what you eat by meal, build reusable meals, and follow daily goals and weekly calorie and macro charts.",
+    tags: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Prisma", "PostgreSQL", "Better Auth"],
+    worlds: ["js"],
+    liveUrl: "https://bite-buddy-seven.vercel.app/",
+    repoUrl: "https://github.com/P4t4m8n/bite-buddy",
+    screenshots: [
+      { src: "/apps/bite-buddy/today.png", label: "Daily diary and goals" },
+      { src: "/apps/bite-buddy/stats.png", label: "Weekly summary" },
+      { src: "/apps/bite-buddy/stats-2.png", label: "Macro charts" },
+      { src: "/apps/bite-buddy/food.png", label: "Product details" },
+      { src: "/apps/bite-buddy/search.png", label: "Product search" },
+      { src: "/apps/bite-buddy/meals.png", label: "Saved meals" },
+    ],
+  },
+  {
     name: "Secura",
     description: {
       js: "The Angular frontend of a password manager. Every entry is encrypted in the browser with a key derived from your master password, so the server only ever sees ciphertext. Includes a password generator, a safety dashboard that scores your vault, and a recovery key.",
